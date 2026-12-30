@@ -10,23 +10,14 @@ The website runs at Vercel. The database, with the photos, is in MongoDB Atlas. 
 2. Put the new link in `.env.local` on your computer, and start the store once. This also prepares the database.
 3. **Network Access:** add `0.0.0.0/0`. Vercel has no fixed address. The password now is the only lock, so make it long.
 
-## 2. Make the project
+## 2. Bring the project from GitHub
 
-In the folder of the store:
-
-```
-npx vercel login
-```
-
-```
-npx vercel link
-```
-
-Press Enter for each question.
+1. Log in at vercel.com with your GitHub account.
+2. Press **Add New**, **Project**, and import the store's repository. Do not press Deploy yet.
 
 ## 3. Add the settings
 
-On vercel.com open the project, then **Settings**, **Environment Variables**. Add:
+On the same page, open **Environment Variables**. Later you find them under **Settings**. Add:
 
 | Name | Value |
 | --- | --- |
@@ -38,11 +29,8 @@ After you change a setting, deploy again.
 
 ## 4. Deploy
 
-```
-npx vercel --prod
-```
-
-Use the same command after every change. Your private files (`.env.local`, `.data`) are not sent.
+Press **Deploy**. After that, every `git push` puts the new version online by itself.
+Your private files (`.env.local`, `.data`) are not in GitHub.
 
 ## 5. Check it
 
