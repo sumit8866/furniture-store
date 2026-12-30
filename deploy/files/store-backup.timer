@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily backup of the store
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

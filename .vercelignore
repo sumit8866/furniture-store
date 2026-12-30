@@ -1,0 +1,10 @@
+# Private or not needed online. These never leave this computer.
+.data
+.tools
+.env
+.env.*
+.claude
+.next
+node_modules
+*.jsonl.gz
+*.tsbuildinfo

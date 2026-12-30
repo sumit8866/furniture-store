@@ -1,0 +1,9 @@
+[Unit]
+Description=Backup of the store's database and photos
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/store-backup
+Nice=10

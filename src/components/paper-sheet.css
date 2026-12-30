@@ -1,0 +1,41 @@
+/* Invoices, credit notes and packing slips. */
+.sheet-page { min-height: 100vh; background: #e6eae8; padding: 24px 16px 60px; }
+.sheet-bar { max-width: 210mm; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.sheet { max-width: 210mm; margin: 0 auto; background: #fff; padding: clamp(18px, 4vw, 14mm); font-size: 0.9rem; line-height: 1.45; display: grid; gap: 22px; }
+.sheet address { font-style: normal; overflow-wrap: anywhere; }
+.sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; }
+.sheet header address { max-width: 34ch; text-align: right; }
+.sheet h1 { font-size: 1.7rem; margin-bottom: 6px; }
+.sheet small { display: block; color: var(--ink-soft); }
+.sheet-warn { background: #fdf3d9; padding: 8px 12px; font-weight: 600; }
+.sheet-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.sheet-facts dl { display: grid; gap: 4px; align-content: start; }
+.sheet-facts dl div { display: grid; grid-template-columns: 9em 1fr; gap: 10px; }
+.sheet-facts dt { color: var(--ink-soft); }
+.sheet-scroll { overflow-x: auto; }
+.sheet table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sheet th, .sheet td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
+.sheet th { font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.sheet .num { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 10px; }
+.sheet tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
+.sheet footer { display: flex; justify-content: space-between; align-items: end; gap: 24px; color: var(--ink-soft); }
+.sheet-sign { text-align: right; color: var(--ink); }
+.sheet-sign span { display: block; margin-top: 44px; border-top: 1px solid var(--line); padding-top: 4px; color: var(--ink-soft); }
+.label { border: 2px dashed var(--ink-soft); padding: 18px 20px; display: grid; gap: 10px; font-size: 1.15rem; }
+.label b { font-size: 1.35rem; }
+.label .pin { font: 700 1.9rem var(--display); letter-spacing: 0.04em; }
+.sheet .box { width: 18px; height: 18px; border: 1.5px solid var(--ink); display: inline-block; }
+@media (max-width: 620px) {
+  .sheet header address { text-align: left; }
+  .sheet-facts { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .sheet-page { background: none; padding: 0; }
+  .sheet-bar, .toast { display: none; }
+  .sheet { max-width: none; padding: 0; font-size: 10.5pt; }
+  .sheet-scroll { overflow: visible; }
+  .sheet-facts { grid-template-columns: 1fr 1fr; }
+  .sheet tr, .label { break-inside: avoid; }
+  .sheet-warn { border: 1px solid var(--ink); }
+}

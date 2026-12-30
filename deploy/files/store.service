@@ -1,0 +1,23 @@
+[Unit]
+Description=Furniture store
+After=network-online.target mongod.service
+Wants=network-online.target mongod.service
+
+[Service]
+User=store
+Group=store
+WorkingDirectory=/srv/store/current
+EnvironmentFile=/etc/store/store.env
+Environment=NODE_ENV=production STORE_LIVE=1 HOME=/srv/store
+ExecStart=/usr/bin/node node_modules/tsx/dist/cli.mjs scripts/dev.ts --production
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/store
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+# Made by setup.sh. Caddy gets and renews the https certificate by itself.
+@DOMAIN@ {
+	import /etc/caddy/lock/*.caddy
+	encode zstd gzip
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy 127.0.0.1:3000
+}
