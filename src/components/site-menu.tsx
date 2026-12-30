@@ -46,7 +46,7 @@ export function DesktopMenu({ rooms, links }: { rooms: MenuRoom[]; links: MenuIt
   );
 }
 
-export function MobileMenu({ rooms, links }: { rooms: MenuRoom[]; links: MenuItem[] }) {
+export function MobileMenu({ rooms, links, isOwner }: { rooms: MenuRoom[]; links: MenuItem[]; isOwner: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   useEffect(() => dialog.current?.close(), [pathname]);
@@ -61,6 +61,7 @@ export function MobileMenu({ rooms, links }: { rooms: MenuRoom[]; links: MenuIte
             <b>Shop by room</b>
             <button type="button" className="icon-button" aria-label="Close menu" onClick={close}><Icon name="close" /></button>
           </div>
+          {isOwner && <a className="drawer-link" href="/admin">Admin</a>}
           {rooms.map((room) => (
             <details key={room.slug} name="rooms">
               <summary>{room.name}</summary>

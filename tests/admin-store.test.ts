@@ -43,6 +43,14 @@ describe("staff login", () => {
     expect(await staff.findStaff(await staff.loginStaff({ email: "ONE@example.com", password: GOOD, now: NOW }), NOW)).not.toBeNull();
     await expect(staff.addStaff(owner, { email: "one@example.com", name: "x", role: "care" })).rejects.toThrow("already on the list");
   });
+  it("shows the admin button in the shop only for an active owner", async () => {
+    await staff.addStaff(owner, { email: "boss@example.com", name: "Boss", role: "owner", now: NOW });
+    await staff.addStaff(owner, { email: "helper@example.com", name: "Helper", role: "care", now: NOW });
+    expect(await staff.isOwnerEmail("Boss@example.com")).toBe(true);
+    for (const email of ["helper@example.com", "shopper@example.com", ""]) expect(await staff.isOwnerEmail(email)).toBe(false);
+    await store.db.staff.update({ email: "boss@example.com" }, { isActive: false });
+    expect(await staff.isOwnerEmail("boss@example.com")).toBe(false);
+  });
   it("ends links and logins after their time", async () => {
     const token = await staff.addStaff(owner, { email: "late@example.com", name: "Late", role: "care", now: NOW });
     await expect(staff.choosePassword({ token, password: GOOD, now: minutes(shop.staffLogin.inviteHours * 60 + 1) })).rejects.toThrow("ended");

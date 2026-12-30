@@ -33,6 +33,9 @@ const NOBODY = `${Buffer.alloc(16).toString("base64url")}.${Buffer.alloc(32).toS
 
 /* ---------- Login ---------- */
 
+/** True when this email belongs to an active owner. The shop then shows a button to the admin, which still asks for the password. */
+export const isOwnerEmail = (email: string) => getDb().staff.has({ email: email.toLowerCase(), role: "owner", isActive: true });
+
 async function openSession(tx: Tx, staffId: number, now: Date) {
   const token = newToken();
   await tx.staffSessions.remove({ expiresAt: { $lt: now } });

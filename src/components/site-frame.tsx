@@ -8,7 +8,7 @@ import { Icon, Logo } from "./icons";
 import { SearchBox } from "./search-box";
 import { DesktopMenu, MenuAnchor, MobileMenu, type MenuRoom } from "./site-menu";
 
-export async function SiteHeader({ cartCount, wishCount, name, loggedIn }: { cartCount: number; wishCount: number; name: string; loggedIn: boolean }) {
+export async function SiteHeader({ cartCount, wishCount, name, loggedIn, isOwner }: { cartCount: number; wishCount: number; name: string; loggedIn: boolean; isOwner: boolean }) {
   const [navigation, menus, texts] = await Promise.all([getNavigation(), getMenus(), getSiteTexts()]);
   const rooms: MenuRoom[] = navigation.map((r) => ({ slug: r.slug, name: r.name, children: r.children.map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl })) }));
   return (
@@ -16,10 +16,12 @@ export async function SiteHeader({ cartCount, wishCount, name, loggedIn }: { car
       {texts.announcement && <p className="announce">{texts.announcementHref ? <Link href={texts.announcementHref}>{texts.announcement}</Link> : texts.announcement}</p>}
       <header className="header">
         <div className="wrap header-main">
-          <MobileMenu rooms={rooms} links={[...menus.top, ...menus.phone]} />
+          <MobileMenu rooms={rooms} links={[...menus.top, ...menus.phone]} isOwner={isOwner} />
           <Link href="/" className="logo" aria-label={`${brand.name}, home`}><Logo /><span>{brand.name}</span></Link>
           <SearchBox />
           <nav className="header-links" aria-label="Your store">
+            {/* The admin has its own look, so it opens as a new page and not inside the shop. */}
+            {isOwner && <a href="/admin" className="to-admin" aria-label="Admin"><Icon name="desk" /><span>Admin</span></a>}
             <Link href={loggedIn ? "/account" : "/login"} aria-label={loggedIn ? "Your account" : "Log in"}><Icon name="user" /><span>{loggedIn ? name.split(" ")[0]!.slice(0, 12) || "Account" : "Log in"}</span></Link>
             <Link href="/wishlist" aria-label={`Wishlist, ${wishCount} saved`}><i><Icon name="heart" />{wishCount > 0 && <b>{wishCount}</b>}</i><span>Wishlist</span></Link>
             <Link href="/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "piece" : "pieces"}`}><i><Icon name="cart" />{cartCount > 0 && <b>{cartCount > 99 ? "99+" : cartCount}</b>}</i><span>Cart</span></Link>
