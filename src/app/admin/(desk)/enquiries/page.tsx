@@ -6,6 +6,7 @@ import { formatTime } from "@/lib/dates";
 import { ENQUIRIES, ENQUIRY_KINDS, ENQUIRY_STATUS_TEXT, ENQUIRY_STATUSES, type EnquiryKind, type EnquiryStatus } from "@/lib/enquiries";
 import { link, one, pageOf, pick, type Params } from "@/lib/query";
 import { findEnquiries } from "@/server/admin/enquiries";
+import { Dropdown } from "@/components/pickers";
 import { needStaff } from "@/server/staff";
 
 export const metadata: Metadata = { title: "Enquiries" };
@@ -25,7 +26,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pa
       <Form action="/admin/enquiries" className="filters-row" key={`${f.search} ${kind} ${f.status}`}>
         <input type="hidden" name="view" value={f.status} />
         <label className="grow">Search<input name="q" type="search" defaultValue={f.search} placeholder="Name, phone, number or words" /></label>
-        <label>Form<select name="kind" defaultValue={kind}><option value="">All</option>{ENQUIRY_KINDS.map((k) => <option key={k} value={k}>{ENQUIRIES[k].label}</option>)}</select></label>
+        <label>Form<Dropdown name="kind" defaultValue={kind}><option value="">All</option>{ENQUIRY_KINDS.map((k) => <option key={k} value={k}>{ENQUIRIES[k].label}</option>)}</Dropdown></label>
         <button type="submit" className="button">Show</button>
         {(f.search || kind) && <Link href={link("/admin/enquiries", { view: f.status })} className="text-link">Clear</Link>}
       </Form>

@@ -10,6 +10,7 @@ import { formatPaise } from "@/lib/money";
 import { dayOf, link, one, pageOf, pick, type Params } from "@/lib/query";
 import { can } from "@/lib/staff";
 import { countOrders, findOrders, ORDER_VIEWS, type OrderView } from "@/server/admin/orders";
+import { DateInput } from "@/components/pickers";
 import { needStaff } from "@/server/staff";
 
 export const metadata: Metadata = { title: "Orders" };
@@ -59,8 +60,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Param
       <Form action="/admin/orders" className="filters-row" key={JSON.stringify(filter)}>
         <input type="hidden" name="view" value={search ? "all" : view} />
         <label className="grow">Search<input name="q" type="search" defaultValue={search} placeholder="Order number, name or phone" /></label>
-        <label>From<input name="from" type="date" defaultValue={filter.from ?? ""} /></label>
-        <label>To<input name="to" type="date" defaultValue={filter.to ?? ""} /></label>
+        <label>From<DateInput label="From" name="from" period={["from", "to"]} defaultValue={filter.from ?? ""} /></label>
+        <label>To<DateInput label="To" name="to" period={["from", "to"]} defaultValue={filter.to ?? ""} /></label>
         <button type="submit" className="button">Show</button>
         {(search || filter.from || filter.to) && <Link href={link("/admin/orders", { view })} className="text-link">Clear</Link>}
       </Form>

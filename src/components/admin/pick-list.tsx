@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { FormContext } from "../form";
+import { Dropdown } from "../pickers";
 
 type Choice = { value: string; label: string; group?: string };
 
@@ -42,10 +43,10 @@ export function PickList({ label, name, choices, start, max }: { label: string; 
       )}
       {left.length > 0 && picked.length < max && (
         <div className="field">
-          <select aria-label={`Add to ${label.toLowerCase()}`} value="" onChange={(e) => setPicked([...picked, e.currentTarget.value])}>
+          <Dropdown aria-label={`Add to ${label.toLowerCase()}`} value="" onChange={(e) => setPicked([...picked, e.currentTarget.value])}>
             <option value="" disabled>Add one</option>
             {groups.map((g) => (g ? <optgroup key={g} label={g}>{left.filter((c) => c.group === g).map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</optgroup> : left.filter((c) => !c.group).map((c) => <option key={c.value} value={c.value}>{c.label}</option>)))}
-          </select>
+          </Dropdown>
         </div>
       )}
       {error && <p className="field-error">{error}</p>}

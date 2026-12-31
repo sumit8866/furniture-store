@@ -75,9 +75,9 @@ async function Block({ block }: { block: HomeBlock }) {
       return (
         <section className="section wrap" aria-label={block.title}>
           <div className="section-head"><h2>{block.title}</h2></div>
-          <ul className="rooms">
+          <ul className="rooms" data-count={block.items.length}>
             {block.items.map((item, i) => (
-              <li key={i}><Link href={item.href}><ProductImage src={item.image} alt="" width={1600} height={700} /><span><b>{item.title}</b>{item.text}</span></Link></li>
+              <li key={i}><Link href={item.href}><ProductImage src={item.image} alt="" width={1200} height={900} sizes="(max-width: 860px) 100vw, 60vw" /><span><span><b>{item.title}</b>{item.text}</span><Icon name="right" size={18} /></span></Link></li>
             ))}
           </ul>
         </section>

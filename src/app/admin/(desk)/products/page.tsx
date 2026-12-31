@@ -6,6 +6,7 @@ import { ProductImage } from "@/components/product-image";
 import { formatPaise } from "@/lib/money";
 import { idOf, link, one, pageOf, pick, type Params } from "@/lib/query";
 import { findProducts, getChoices, PRODUCT_VIEWS } from "@/server/admin/products";
+import { Dropdown } from "@/components/pickers";
 import { needStaff } from "@/server/staff";
 
 export const metadata: Metadata = { title: "Products" };
@@ -25,7 +26,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Par
       <Form action="/admin/products" className="filters-row" key={JSON.stringify(filter)}>
         {filter.view !== "all" && <input type="hidden" name="view" value={filter.view} />}
         <label className="grow">Search<input name="q" type="search" defaultValue={filter.search} placeholder="Name, SKU, brand or colour" /></label>
-        <label>Category<select name="category" defaultValue={filter.categoryId ?? ""}><option value="">All</option>{rooms.map((r) => <optgroup key={r.id} label={r.name}><option value={r.id}>All of {r.name}</option>{r.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}</select></label>
+        <label>Category<Dropdown name="category" defaultValue={filter.categoryId ?? ""}><option value="">All</option>{rooms.map((r) => <optgroup key={r.id} label={r.name}><option value={r.id}>All of {r.name}</option>{r.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}</Dropdown></label>
         <button type="submit" className="button">Show</button>
         {(filter.search || filter.categoryId) && <Link href={link("/admin/products", { view: filter.view === "all" ? null : filter.view })} className="text-link">Clear</Link>}
       </Form>

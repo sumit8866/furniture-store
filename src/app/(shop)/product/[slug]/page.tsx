@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { samplePhoto, withoutTwins } from "@/art/photos";
 import { Breadcrumbs, JsonLd } from "@/components/breadcrumbs";
 import { BuyBox, PincodeCheck, ShareButton } from "@/components/buy-box";
 import { Gallery } from "@/components/gallery";
@@ -34,7 +35,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <div className="wrap product">
         <Breadcrumbs trail={[...(room ? [{ name: room.name, href: `/collection/${room.slug}` }] : []), { name: category.name, href: `/collection/${category.slug}` }, { name: product.name, href: `/product/${product.slug}` }]} />
-        <Gallery key={product.slug} images={product.images} badge={product.badge} />
+        <Gallery key={product.slug} images={withoutTwins(product.images)} badge={product.badge} sample={product.images.some((i) => samplePhoto(i.url))} />
 
         <div className="product-info">
           <div className="product-title">

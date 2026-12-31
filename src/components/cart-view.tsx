@@ -11,6 +11,7 @@ import { couponCode } from "@/lib/shop-forms";
 import type { CartLine, CartView as View } from "@/server/services/cart";
 import { useOneField } from "./form";
 import { Icon } from "./icons";
+import { Dropdown } from "./pickers";
 import { ProductImage } from "./product-image";
 import { Summary } from "./summary";
 import { toast } from "./toaster";
@@ -68,10 +69,10 @@ function Line({ line, run }: { line: CartLine; run: Run }) {
           {line.plans.length > 0 && (
             <label className="line-warranty">
               <span className="sr-only">Warranty for {line.name}</span>
-              <select value={line.plans.some((p) => p.years === years) ? years : 0} onChange={(e) => change({ toYears: Number(e.target.value) })}>
+              <Dropdown value={line.plans.some((p) => p.years === years) ? years : 0} onChange={(e) => change({ toYears: Number(e.target.value) })}>
                 <option value={0}>12-month warranty, included</option>
                 {line.plans.map((p) => <option key={p.years} value={p.years}>+{p.years} {p.years === 1 ? "year" : "years"} warranty, {formatPaise(p.pricePaise)} each</option>)}
-              </select>
+              </Dropdown>
             </label>
           )}
         </div>

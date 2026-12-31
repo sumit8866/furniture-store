@@ -30,6 +30,7 @@ export function ProductCard({ product, eager = false }: { product: Card; eager?:
         {!product.inStock ? <span className="badge badge-out">Sold out</span> : product.badge && <span className="badge">{product.badge}</span>}
       </div>
       <div className="card-body">
+        <p className="card-brand">{product.brand}</p>
         <h3><Link href={`/product/${product.slug}`} className="card-link">{product.name}</Link></h3>
         <WishButton productId={product.id} name={product.name} className="card-wish" />
         <Price pricePaise={product.pricePaise} mrpPaise={product.mrpPaise} />

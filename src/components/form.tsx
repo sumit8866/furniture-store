@@ -4,6 +4,7 @@ import { useFormik } from "formik";
 import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState, type FormHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import type { FormCheck, FormState } from "@/lib/forms";
 import { goToProblem, scrollTo } from "@/lib/scroll";
+import { DateInput, Dropdown, Suggest } from "./pickers";
 
 type Wrong = Record<string, string>;
 type Shared = {
@@ -180,14 +181,17 @@ function Frame({ label, id, error, hint, children }: { label: React.ReactNode; i
   );
 }
 
-export function Field({ label, name, hint, defaultValue, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
+/** One line of text. A day gets a calendar. "suggest" is the id of a datalist element with ideas. */
+export function Field({ label, name, hint, defaultValue, suggest, ...rest }: Common & { suggest?: string } & InputHTMLAttributes<HTMLInputElement>) {
   const { id, error, value, input } = useField(name, hint);
-  return <Frame {...{ label, id, error, hint }}><input {...input} defaultValue={value ?? defaultValue} {...rest} /></Frame>;
+  const all = { ...input, defaultValue: value ?? defaultValue, ...rest };
+  const { type, min, max, value: _, ...day } = all;
+  return <Frame {...{ label, id, error, hint }}>{type === "date" ? <DateInput {...day} min={min?.toString()} max={max?.toString()} label={typeof label === "string" ? label : undefined} /> : suggest ? <Suggest from={suggest} {...all} /> : <input {...all} />}</Frame>;
 }
 
 export function Select({ label, name, hint, defaultValue, children, ...rest }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
   const { id, error, value, input } = useField(name, hint);
-  return <Frame {...{ label, id, error, hint }}><select {...input} defaultValue={value ?? defaultValue} {...rest}>{children}</select></Frame>;
+  return <Frame {...{ label, id, error, hint }}><Dropdown {...input} defaultValue={value ?? defaultValue} {...rest}>{children}</Dropdown></Frame>;
 }
 
 export function TextArea({ label, name, hint, defaultValue, ...rest }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {

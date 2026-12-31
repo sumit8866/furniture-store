@@ -13,6 +13,7 @@ import { countOrders, dayStart } from "@/server/admin/orders";
 import { countWork, getSales } from "@/server/admin/reports";
 import { countStock } from "@/server/admin/stock";
 import { getSettings } from "@/server/services/settings";
+import { DateInput } from "@/components/pickers";
 import { needStaff } from "@/server/staff";
 
 export const metadata: Metadata = { title: "Today" };
@@ -80,8 +81,8 @@ async function Sales({ from, to }: { from: string | null; to: string | null }) {
         <h2>Sales</h2>
         <Tabs label="Days" items={RANGES.map(([days, label]) => ({ href: link("/admin", days === 30 ? {} : { from: back(today, days - 1), to: today }), label, on: preset === days }))} />
         <Form action="/admin" className="filters-row" scroll={false} key={`${first}-${last}`}>
-          <label>From<input type="date" name="from" defaultValue={first} max={today} /></label>
-          <label>To<input type="date" name="to" defaultValue={last} max={today} /></label>
+          <label>From<DateInput label="From" name="from" period={["from", "to"]} defaultValue={first} max={today} /></label>
+          <label>To<DateInput label="To" name="to" period={["from", "to"]} defaultValue={last} max={today} /></label>
           <button type="submit" className="button button-line">Show</button>
         </Form>
       </div>

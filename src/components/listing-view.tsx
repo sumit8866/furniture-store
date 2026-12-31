@@ -7,6 +7,7 @@ import { countActive, listingParams, SORTS, togglePick, type ListingQuery, type 
 import { formatPaise } from "@/lib/money";
 import type { Facets, ProductCard as Card } from "@/lib/types";
 import { Icon } from "./icons";
+import { Dropdown } from "./pickers";
 import { ProductCard } from "./product-card";
 
 type Result = { items: Card[]; total: number; pages: number };
@@ -69,9 +70,9 @@ export function ListingView({ path, fixed, api, query, facets, ...first }: Props
           <button type="button" className="button button-line filter-open" onClick={() => drawer.current?.showModal()}><Icon name="filter" size={18} /> Filters{active > 0 && ` (${active})`}</button>
           <label className="sort">
             <span>Sort by</span>
-            <select value={shown.sort} onChange={(e) => apply({ ...shown, sort: e.target.value as Sort })}>
+            <Dropdown value={shown.sort} onChange={(e) => apply({ ...shown, sort: e.target.value as Sort })}>
               {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
+            </Dropdown>
           </label>
         </div>
 

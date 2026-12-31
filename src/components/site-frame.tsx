@@ -9,11 +9,17 @@ import { SearchBox } from "./search-box";
 import { DesktopMenu, MenuAnchor, MobileMenu, type MenuRoom } from "./site-menu";
 
 export async function SiteHeader({ cartCount, wishCount, name, loggedIn, isOwner }: { cartCount: number; wishCount: number; name: string; loggedIn: boolean; isOwner: boolean }) {
-  const [navigation, menus, texts] = await Promise.all([getNavigation(), getMenus(), getSiteTexts()]);
+  const [navigation, menus, texts, hasStores] = await Promise.all([getNavigation(), getMenus(), getSiteTexts(), getStores().then((s) => s.length > 0)]);
   const rooms: MenuRoom[] = navigation.map((r) => ({ slug: r.slug, name: r.name, children: r.children.map((c) => ({ slug: c.slug, name: c.name, imageUrl: c.imageUrl })) }));
   return (
     <>
-      {texts.announcement && <p className="announce">{texts.announcementHref ? <Link href={texts.announcementHref}>{texts.announcement}</Link> : texts.announcement}</p>}
+      <div className="announce">
+        <div className="wrap">
+          {hasStores && <Link href="/stores" className="announce-side"><Icon name="pin" size={16} />Find a store</Link>}
+          {texts.announcement && <p>{texts.announcementHref ? <Link href={texts.announcementHref}>{texts.announcement}</Link> : texts.announcement}</p>}
+          <span className="announce-side"><Link href="/track">Track order</Link><Link href="/help">Help</Link></span>
+        </div>
+      </div>
       <header className="header">
         <div className="wrap header-main">
           <MobileMenu rooms={rooms} links={[...menus.top, ...menus.phone]} isOwner={isOwner} />
@@ -70,6 +76,10 @@ export async function SiteFooter() {
             </ul>
           </nav>
         )}
+      </div>
+      <div className="wrap footer-popular">
+        <h2>Popular categories</h2>
+        <p>{rooms.flatMap((r) => r.children).map((c) => <Link key={c.slug} href={`/collection/${c.slug}`}>{c.name}</Link>)}</p>
       </div>
       {texts.footerNote && <p className="wrap footer-end">{texts.footerNote}</p>}
     </footer>

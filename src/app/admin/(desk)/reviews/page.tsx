@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/dates";
 import { link, one, pageOf, pick, type Params } from "@/lib/query";
 import { can } from "@/lib/staff";
 import { findReviews, REVIEW_VIEWS } from "@/server/admin/reviews";
+import { Dropdown } from "@/components/pickers";
 import { needStaff } from "@/server/staff";
 
 export const metadata: Metadata = { title: "Reviews" };
@@ -30,7 +31,7 @@ export default async function ReviewsAdminPage({ searchParams }: { searchParams:
       <Form action="/admin/reviews" className="filters-row" key={`${view} ${f.search} ${stars}`}>
         <input type="hidden" name="view" value={view} />
         <label className="grow">Search<input name="q" type="search" defaultValue={f.search} placeholder="Product, name or words" /></label>
-        <label>Stars<select name="stars" defaultValue={stars}><option value="">All</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+        <label>Stars<Dropdown name="stars" defaultValue={stars}><option value="">All</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}</Dropdown></label>
         <button type="submit" className="button">Show</button>
         {(f.search || stars) && <Link href={link("/admin/reviews", { view })} className="text-link">Clear</Link>}
       </Form>

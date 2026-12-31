@@ -6,7 +6,7 @@ import { ProductImage } from "./product-image";
 
 type Picture = { url: string; alt: string };
 
-export function Gallery({ images, badge }: { images: Picture[]; badge: string | null }) {
+export function Gallery({ images, badge, sample }: { images: Picture[]; badge: string | null; /** Free stock photos stand in until the shop adds its own. */ sample: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const zoom = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
@@ -54,6 +54,8 @@ export function Gallery({ images, badge }: { images: Picture[]; badge: string | 
           <button key={img.url} type="button" aria-label={`Show picture ${i + 1} of ${images.length}`} aria-current={i === index} onClick={() => show(i)}><ProductImage src={img.url} alt="" /></button>
         ))}
       </div>
+
+      {sample && <p className="sample-note">Sample photo. The real product can look different.</p>}
 
       <dialog
         ref={zoom}

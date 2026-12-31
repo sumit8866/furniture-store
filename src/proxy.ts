@@ -15,7 +15,7 @@ const rules = (nonce: string) =>
     // Only scripts that carry the secret word of this one page may run. React needs "eval" while building.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://images.unsplash.com",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

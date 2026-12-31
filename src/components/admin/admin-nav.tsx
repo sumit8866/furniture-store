@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Icon } from "../icons";
+import { Icon, type IconName } from "../icons";
 
-export type NavGroup = { title: string; links: { href: string; label: string; count?: number }[] };
+export type NavGroup = { title: string; links: { href: string; label: string; icon: IconName; count?: number }[] };
 
 /** The side menu. On a phone it opens from the top bar. */
 export function AdminNav({ groups, children }: { groups: NavGroup[]; children: React.ReactNode }) {
@@ -22,7 +22,7 @@ export function AdminNav({ groups, children }: { groups: NavGroup[]; children: R
           {groups.map((g) => (
             <div key={g.title}>
               {g.title && <h2>{g.title}</h2>}
-              <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isOn(l.href) ? "page" : undefined} onClick={() => setOpenOn(null)}>{l.label}{l.count ? <b>{l.count > 99 ? "99+" : l.count}<span className="sr-only"> waiting</span></b> : null}</Link></li>)}</ul>
+              <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isOn(l.href) ? "page" : undefined} onClick={() => setOpenOn(null)}><Icon name={l.icon} size={19} /><span>{l.label}</span>{l.count ? <b>{l.count > 99 ? "99+" : l.count}<span className="sr-only"> waiting</span></b> : null}</Link></li>)}</ul>
             </div>
           ))}
         </nav>
