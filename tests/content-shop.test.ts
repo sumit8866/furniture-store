@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { blockData, BLOCKS, BLOCK_TYPES, whatIsMissing } from "@/lib/blocks";
 import { insideLink, anyLink } from "@/lib/admin-forms";
@@ -5,6 +6,7 @@ import { PLACE_KEYS } from "@/lib/content";
 import { readForm } from "@/lib/forms";
 import { isInside, isOutside, isTextLink, pathOf } from "@/lib/links";
 import { plainText, readPieces, readRich } from "@/lib/rich";
+import { fromOps, tidyLink, toOps, wrongLink } from "@/lib/rich-editor";
 import type { Staff } from "@/lib/staff";
 import * as orders from "@/server/admin/orders";
 import * as admin from "@/server/admin/reviews";
@@ -54,13 +56,13 @@ describe("simple marks in texts", () => {
     expect(blocks.map((b) => b.kind)).toEqual(["heading", "text", "list", "list", "text"]);
     expect(blocks[1]).toMatchObject({ lines: [[{ text: "Wipe it" }], [{ text: "dry it" }]] });
     expect(blocks[2]).toMatchObject({ ordered: false });
-    expect(blocks[3]).toMatchObject({ ordered: true, items: [[{ text: "first" }], [{ kind: "bold", text: "second" }]] });
-    expect(blocks[4]).toMatchObject({ lines: [[{ text: "See " }, { kind: "link", text: "help", href: "/help" }, { text: "." }]] });
+    expect(blocks[3]).toMatchObject({ ordered: true, items: [[{ text: "first" }], [{ bold: true, text: "second" }]] });
+    expect(blocks[4]).toMatchObject({ lines: [[{ text: "See " }, { text: "help", href: "/help" }, { text: "." }]] });
   });
   it("shows code and dangerous links as plain text", () => {
-    expect(readPieces("<script>alert(1)</script>")).toEqual([{ kind: "text", text: "<script>alert(1)</script>" }]);
-    expect(readPieces("[x](javascript:alert(1))").every((p) => p.kind === "text")).toBe(true);
-    expect(readPieces("[x](//evil.example)").every((p) => p.kind === "text")).toBe(true);
+    expect(readPieces("<script>alert(1)</script>")).toEqual([{ text: "<script>alert(1)</script>" }]);
+    expect(readPieces("[x](javascript:alert(1))").every((p) => p.href === undefined)).toBe(true);
+    expect(readPieces("[x](//evil.example)").every((p) => p.href === undefined)).toBe(true);
   });
   it("gives the words without the marks", () => {
     expect(plainText("## A\n**b** [c](/help)\n- d")).toBe("A b c d");
@@ -69,6 +71,41 @@ describe("simple marks in texts", () => {
     const start = performance.now();
     for (const text of ["[".repeat(30_000), "**".repeat(15_000), "[a](".repeat(7_000), "- ".repeat(15_000)]) readRich(text);
     expect(performance.now() - start).toBeLessThan(1500);
+  });
+});
+
+describe("the editor of the admin", () => {
+  const again = (text: string) => fromOps(toOps(text));
+  it("keeps every part of a text", () => {
+    const text = "## Care\n\nWipe it\ndry it\n\nNew part\n\n### Small\n\n- one\n- **two**\n\n- other list\n\n1. first\n2. __second__\n\n> Said so\n\nSee [**help** page](/help) and __[**this**](https://example.com/a_b)__.";
+    expect(readRich(again(text))).toEqual(readRich(text));
+    expect(again(again(text))).toBe(again(text));
+  });
+  it("shows typed signs as they are", () => {
+    for (const typed of ["- not a point", "1. not a step", "## no heading", "> no quote", "2 ** 3 ** 4", "a__b__c", "[x](/help)", "C:\\- \\*x", "\\"]) {
+      const saved = fromOps([{ insert: `${typed}\n` }]);
+      expect(readRich(saved)).toEqual([{ kind: "text", lines: [[{ text: typed }]] }]);
+      expect(toOps(saved)).toEqual([{ insert: typed }, { insert: "\n" }]);
+    }
+  });
+  it("keeps styles that touch each other", () => {
+    const ops = [{ insert: "a", attributes: { bold: true } }, { insert: "b ", attributes: { bold: true, italic: true } }, { insert: "c", attributes: { italic: true } }, { insert: "d" }, { insert: "\n" }];
+    expect(readPieces(fromOps(ops))).toEqual([{ text: "a", bold: true }, { text: "b", bold: true, italic: true }, { text: " " }, { text: "c", italic: true }, { text: "d" }]);
+  });
+  it("leaves out pictures, colours and dangerous links", () => {
+    const ops = [{ insert: { image: "data:image/png;base64,AAAA" } }, { insert: "words", attributes: { color: "red", link: "javascript:alert(1)" } }, { insert: "\n", attributes: { align: "center" } }];
+    expect(fromOps(ops)).toBe("words");
+    expect(wrongLink(ops)).toBe("javascript:alert(1)");
+    expect(fromOps([{ insert: "\n" }])).toBe("");
+  });
+  it("completes links as people type them", () => {
+    expect(["www.shop.in/a", "name@shop.in", "http://shop.in", "/help", "/a (b)"].map(tidyLink)).toEqual(["https://www.shop.in/a", "mailto:name@shop.in", "https://shop.in", "/help", "/a%20%28b%29"]);
+  });
+  it("opens every starting text without a change", () => {
+    const content = readFileSync(new URL("../scripts/content.ts", import.meta.url), "utf8");
+    const texts = [...content.matchAll(/body: `([^`]+)`/g)].map((m) => m[1]!);
+    expect(texts.length).toBeGreaterThan(8);
+    for (const text of texts) expect(readRich(again(text))).toEqual(readRich(text));
   });
 });
 

@@ -302,15 +302,31 @@
 .rows .more.wide .form { padding-bottom: 6px; }
 .rich-area { gap: 0; }
 .rich-area label { margin-bottom: 6px; }
-.rich-tools { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: var(--mist); border: 1.5px solid #9fb0b2; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
-.rich-tools button { min-height: 36px; padding: 0 12px; border-radius: 4px; font-weight: 600; font-size: 0.93rem; }
-.rich-tools button:hover:enabled { background: #fff; }
-.rich-tools button:disabled { opacity: 0.45; }
-.rich-tools .rich-see { margin-left: auto; text-decoration: underline; text-underline-offset: 4px; }
-.desk .rich-area textarea { border-radius: 0 0 var(--radius) var(--radius); line-height: 1.6; }
 .rich-area textarea[hidden] { display: none; }
-.rich-preview { border: 1.5px solid #9fb0b2; border-radius: 0 0 var(--radius) var(--radius); padding: 18px 20px; min-height: 160px; background: #fff; }
-.desk .rich-preview h2 { font: 650 1.3rem/1.25 var(--display); }
+.rich-area .ql-toolbar.ql-snow { position: sticky; top: var(--bar); z-index: 2; padding: 6px 8px; background: var(--mist); border: 1.5px solid #9fb0b2; border-radius: var(--radius) var(--radius) 0 0; font: inherit; }
+.rich-area .ql-container.ql-snow { border: 1.5px solid #9fb0b2; border-top: 0; border-radius: 0 0 var(--radius) var(--radius); background: #fff; font: inherit; }
+.rich-area .ql-editor { min-height: calc(var(--rows) * 1.65em); max-height: none; padding: 16px 18px; line-height: 1.65; overflow-wrap: anywhere; border-radius: inherit; }
+.rich-area .ql-editor:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.rich-area .ql-editor[aria-invalid] { outline: 2px solid var(--bad); outline-offset: -2px; }
+.rich-area .ql-editor > * + :is(h2, h3) { margin-top: 24px; }
+.rich-area .ql-editor > * + :is(ol, blockquote), .rich-area .ql-editor > :is(h2, h3, ol, blockquote) + p { margin-top: 12px; }
+.rich-area .ql-editor h2 { font: 650 1.3rem/1.25 var(--display); }
+.rich-area .ql-editor h3 { font: 650 1.1rem/1.35 var(--body); }
+.rich-area .ql-editor a { color: inherit; font-weight: 600; }
+.rich-area .ql-editor blockquote { margin-bottom: 0; padding: 4px 0 4px 18px; border-left: 4px solid var(--marigold); font-weight: 500; }
+.rich-area .ql-toolbar.ql-snow button, .rich-area .ql-snow .ql-picker-label { border-radius: 4px; }
+.rich-area .ql-toolbar.ql-snow button { width: 34px; height: 32px; padding: 6px 8px; }
+.rich-area .ql-snow .ql-picker.ql-header { width: 138px; height: 32px; font: 600 0.93rem/32px var(--body); }
+.rich-area .ql-snow :is(.ql-picker-label, .ql-picker-item)::before { content: "Normal text" !important; }
+.rich-area .ql-snow :is(.ql-picker-label, .ql-picker-item)[data-value="2"]::before { content: "Heading" !important; }
+.rich-area .ql-snow :is(.ql-picker-label, .ql-picker-item)[data-value="3"]::before { content: "Small heading" !important; }
+.rich-area .ql-snow .ql-picker-options { border-radius: 6px; }
+.rich-area .ql-snow .ql-tooltip { z-index: 4; border-radius: 6px; }
+.rich-area .ql-snow .ql-tooltip input[type="text"] { width: 230px; min-height: 0; height: 32px; padding: 4px 8px; }
+@media (max-width: 560px) {
+  .rich-area .ql-snow .ql-tooltip { left: 8px !important; right: 8px; white-space: normal; }
+  .rich-area .ql-snow .ql-tooltip input[type="text"] { width: 100%; }
+}
 .rich-area > p { margin-top: 6px; }
 .message-text { white-space: pre-line; overflow-wrap: anywhere; max-width: 78ch; line-height: 1.6; }
 .facts { display: grid; gap: 10px; }

@@ -16,7 +16,7 @@ export function goToProblem(form: HTMLElement): boolean {
   if (!wrong) return false;
   for (let fold = wrong.closest("details"); fold; fold = fold.parentElement?.closest("details") ?? null) fold.open = true;
   const box = wrong.closest<HTMLElement>(".field, .check, fieldset") ?? wrong;
-  const field = wrong.matches("input, select, textarea") ? wrong : box.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea, button');
+  const field = wrong.matches("input, select, textarea, [contenteditable]") ? wrong : box.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea, button');
   // A day is chosen with the button that lies on its field.
   const target = field?.closest(".date")?.querySelector("button") ?? field;
   // The cursor would make the page jump, so the scroll comes after it.
