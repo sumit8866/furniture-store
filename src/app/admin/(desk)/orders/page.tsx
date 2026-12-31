@@ -46,7 +46,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Param
             <td data-label="Pieces" className="num">{o.pieces}</td>
             <td data-label="Total" className="num"><span>{formatPaise(o.totalPaise)}<small>{o.method === "cod" ? "Cash" : "Online"}</small></span></td>
             <td data-label="Deliver by"><span>{formatDay(o.deliveryDay)}{(o.isLate || (o.deliveryProblem && o.status === "dispatched")) && <small className="warn">{o.isLate ? "Late" : o.deliveryProblem}</small>}</span></td>
-            <td data-label="Status">{o.status === "awaiting_payment" ? <Badge tone="off">Not paid</Badge> : <OrderBadge status={o.status} />}</td>
+            <td data-label="Status">{o.status === "awaiting_payment" ? <Badge tone="off">Not paid</Badge> : <span><OrderBadge status={o.status} />{o.arrived && <small className="good">Customer got it</small>}</span>}</td>
           </tr>
         ))}
       </tbody>

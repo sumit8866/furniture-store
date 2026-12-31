@@ -9,7 +9,7 @@ import { chartTicks, formatPaise, shortRupees } from "@/lib/money";
 import { dayOf, link, type Params } from "@/lib/query";
 import { can, type Staff } from "@/lib/staff";
 import { listCoupons } from "@/server/admin/offers";
-import { countOrders, dayStart } from "@/server/admin/orders";
+import { countOrders, dayStart, findArrived } from "@/server/admin/orders";
 import { countWork, getSales } from "@/server/admin/reports";
 import { countStock } from "@/server/admin/stock";
 import { getSettings } from "@/server/services/settings";
@@ -37,12 +37,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Params
 /** What waits for someone. Each person sees only the work of their role. */
 async function Work({ staff }: { staff: Staff }) {
   const { lowStock } = await getSettings();
-  const [orders, work, stock, coupons] = await Promise.all([countOrders(), countWork(), can(staff, "stock") ? countStock(lowStock) : null, can(staff, "offers") ? listCoupons() : null]);
+  const [orders, arrived, work, stock, coupons] = await Promise.all([countOrders(), can(staff, "orders") ? findArrived() : new Set(), countWork(), can(staff, "stock") ? countStock(lowStock) : null, can(staff, "offers") ? listCoupons() : null]);
   const tiles: { href: string; label: string; value: string | number; note?: string; urgent?: boolean }[] = [
     ...(can(staff, "orders") ? [
       { href: "/admin/orders?view=placed", label: "Orders to confirm", value: orders.placed },
       { href: "/admin/orders?view=confirmed", label: "Orders to pack", value: orders.confirmed },
       { href: "/admin/orders?view=packed", label: "Orders to send", value: orders.packed },
+      { href: "/admin/orders?view=dispatched", label: "Arrived, to finish", value: arrived.size },
       { href: "/admin/orders?view=problem", label: "Late or failed", value: orders.problem, urgent: true },
     ] : []),
     ...(can(staff, "returns") ? [{ href: "/admin/returns", label: "Open returns", value: work.returnsNew + work.returnsOpen, note: work.returnsNew ? `${work.returnsNew} to answer` : undefined }] : []),

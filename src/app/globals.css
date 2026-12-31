@@ -471,6 +471,10 @@ main { padding-bottom: clamp(44px, 6vw, 84px); min-height: 60vh; }
 .code, .clock { font-variant-numeric: tabular-nums; }
 .code { font-size: 1.2rem; letter-spacing: 0.08em; }
 .form .notice { margin: 0; }
+.notice-good { background: #e6f2eb; border-color: var(--good); }
+.receive { display: grid; justify-items: start; gap: 10px; padding: 20px 22px; border: 1.5px solid var(--ink); border-radius: var(--round); }
+.receive h2 { font-size: 1.25rem; }
+.receive form { display: grid; justify-items: start; gap: 10px; }
 .form-note { font-size: 0.92rem; color: var(--ink-soft); }
 .form-note a { text-decoration: underline; text-underline-offset: 3px; }
 .form-links { display: flex; justify-content: space-between; gap: 16px; }
@@ -512,7 +516,7 @@ main { padding-bottom: clamp(44px, 6vw, 84px); min-height: 60vh; }
 .account-who b { display: block; color: var(--ink); font: 650 1.2rem/1.3 var(--display); overflow-wrap: anywhere; }
 .account nav a { display: block; padding: 10px 12px; margin-left: -12px; border-radius: var(--radius); font-weight: 600; }
 .account nav a:hover { background: var(--mist); }
-.account nav [aria-current] { background: var(--ink); color: #fff; }
+.account nav a[aria-current] { background: var(--ink); color: #fff; }
 .account-main { display: grid; gap: 20px; max-width: 920px; }
 .account-main h1 { font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.2rem); }
 .account-main > .form:not(.form-grid) { max-width: 460px; }
@@ -910,7 +914,7 @@ select { appearance: none; cursor: pointer; text-overflow: ellipsis; }
 .calendar td button[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--marigold); font-weight: 650; }
 .calendar td button:disabled { opacity: 0.38; }
 .calendar td[data-in="true"] { background: var(--cream); background-clip: content-box; }
-.calendar td[aria-selected="true"] button { background: var(--ink); color: #fff; font-weight: 650; }
+.calendar td[aria-selected="true"] button, .calendar td[aria-selected="true"] button:hover:enabled { background: var(--ink); color: #fff; font-weight: 650; }
 .calendar-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 0; }
 .calendar-months button { min-height: 52px; border-radius: 10px; font-weight: 550; }
 .calendar-months button:hover { background: var(--mist); }

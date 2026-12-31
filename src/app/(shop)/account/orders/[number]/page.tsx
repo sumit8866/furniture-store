@@ -6,6 +6,7 @@ import { CancelOrder } from "@/components/cancel-order";
 import { Courier } from "@/components/courier";
 import { Icon } from "@/components/icons";
 import { OrderSteps } from "@/components/order-steps";
+import { ReceiveOrder } from "@/components/receive-order";
 import { ReturnForm } from "@/components/return-form";
 import { SayWhen } from "@/components/say-when";
 import { ProductImage } from "@/components/product-image";
@@ -43,12 +44,14 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </p>
       )}
       {order.status !== "cancelled" && order.status !== "awaiting_payment" && <OrderSteps status={order.status} events={order.events} deliveryLabel={order.deliveryLabel} />}
-      {order.status === "dispatched" && (
+      {order.status === "dispatched" && order.arrivedAt && <p className="notice notice-good"><b>Thank you. You confirmed the delivery on {formatTime(order.arrivedAt)}.</b> The store finishes your order now.</p>}
+      {order.status === "dispatched" && !order.arrivedAt && (
         <p className="notice">
           {order.deliveryProblem && <><b>We could not deliver your order: {order.deliveryProblem.toLowerCase()}.</b> We try again by {order.deliveryLabel}. </>}
           <Courier order={order} />
         </p>
       )}
+      {order.status === "dispatched" && !order.arrivedAt && <ReceiveOrder number={order.number} cash={order.method === "cod" ? formatPaise(order.totalPaise) : null} />}
 
       {(order.refunds.length > 0 || order.returns.length > 0) && (
         <section className="order-extra" aria-label="Returns and refunds">
@@ -87,6 +90,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </section>
       </div>
       <SayWhen count={order.returns.length} text="Your request is sent" />
+      <SayWhen count={order.arrivedAt ? 1 : 0} text="Thank you, the store knows it arrived" />
       <SayWhen count={order.status === "cancelled" ? 1 : 0} text="Your order is cancelled" />
       {order.status === "delivered" && <p><Link href="/account/reviews" className="text-link">Write a review of your products</Link></p>}
       {order.returnBy && order.items.some((i) => i.returnable > 0) && <ReturnForm key={order.returns.length} number={order.number} until={formatDate(order.returnBy)} items={order.items.map(({ id, name, returnable }) => ({ id, name, returnable }))} />}

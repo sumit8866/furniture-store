@@ -13,7 +13,7 @@ export const emailStep = z.object({ email: emailField });
 export const codeStep = z.object({ email: emailField, code: codeField });
 /** A new customer also gives a name. */
 export const signUpStep = z.object({ email: emailField, name: profileForm.shape.name, code: codeField });
-export const trackForm = z.object({ number: typedOrderNumber, phone: phoneField });
+export const trackForm = z.object({ number: typedOrderNumber, email: emailField });
 export const cancelReason = z.enum(CANCEL_REASONS, "Choose a reason.");
 export const askReturnForm = z.object({ number: orderNumber, reason: z.enum(RETURN_REASONS, "Choose what is wrong."), details: line(400), wants: z.enum(["replacement", "refund"], "Choose what you want.") });
 export const reviewForm = z.object({ rating: z.string().regex(/^[1-5]$/, "Choose 1 to 5 stars.").transform(Number), title: line(80), body: text(1500).pipe(z.string().min(10, "Write at least a few words about the product.")), author: needed(40, "Enter the name to show.") });

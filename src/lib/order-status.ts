@@ -21,6 +21,15 @@ export const NEXT_STEP: Partial<Record<OrderStatus, { to: OrderStatus; label: st
   dispatched: { to: "delivered", label: "Mark as delivered" },
 };
 
+/** Written in the history of an order that is on the way when the customer says it arrived. */
+export const ARRIVED = "The customer confirmed the delivery";
+type Step = { status: OrderStatus; note: string; createdAt: Date };
+/** When the customer confirmed the delivery. A failed delivery written down later makes it open again. */
+export function arrivedAt(events: Step[]): Date | null {
+  const last = events.findLast((e) => e.status === "dispatched");
+  return last?.note === ARRIVED ? last.createdAt : null;
+}
+
 export const CANCEL_REASONS = ["I changed my mind", "I found a better price", "The delivery date is too late", "I ordered the wrong product", "Another reason"] as const;
 
 export const STAFF_CANCEL_REASONS = ["The customer asked to cancel", "The product is damaged or missing", "We cannot reach the customer", "We cannot deliver to this address", "The order looks fake"] as const;

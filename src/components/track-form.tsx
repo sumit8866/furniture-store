@@ -7,7 +7,8 @@ import { Courier } from "./courier";
 import { Field, FormFrame, FormMessage, useForm } from "./form";
 import { OrderSteps } from "./order-steps";
 
-export function TrackForm() {
+/** A customer who is logged in finds the email filled in. */
+export function TrackForm({ email }: { email?: string }) {
   const form = useForm<TrackState>(trackOrder, {}, { check: checkTrack });
   const { state, pending } = form;
   const order = state.order;
@@ -15,7 +16,7 @@ export function TrackForm() {
     <>
       <FormFrame use={form} className="form">
         <Field label="Order number" name="number" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="GG7K2M9QXA" />
-        <Field label="Mobile number" name="phone" type="tel" inputMode="tel" autoComplete="tel-national" />
+        <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" defaultValue={email} />
         <FormMessage />
         <button type="submit" className="button" disabled={pending}>{pending ? "Looking" : "Track order"}</button>
       </FormFrame>

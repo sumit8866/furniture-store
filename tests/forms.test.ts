@@ -21,8 +21,8 @@ describe("shop forms", () => {
     expect(checkAddress(form({ ...address, phone: "12345" }))).toEqual({ phone: "Enter a 10-digit Indian mobile number." });
     expect(checkProfile(form({ name: " ", phone: "" }))).toEqual({ name: "Enter your name." });
     expect(checkCancel(form({ reason: "" }))).toEqual({ reason: "Choose a reason." });
-    expect(Object.keys(checkTrack(form({ number: "GG1", phone: "" })))).toEqual(["number", "phone"]);
-    expect(checkTrack(form({ number: " gg7k2m9qxa ", phone: "9876543210" }))).toEqual({});
+    expect(Object.keys(checkTrack(form({ number: "GG1", email: "" })))).toEqual(["number", "email"]);
+    expect(checkTrack(form({ number: " gg7k2m9qxa ", email: "asha@example.com" }))).toEqual({});
   });
   it("check only the step of the login that is used", () => {
     expect(checkLogin(form({ step: "send", email: "asha" }))).toHaveProperty("email");

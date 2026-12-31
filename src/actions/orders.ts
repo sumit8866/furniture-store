@@ -84,6 +84,22 @@ export async function cancelOrder(_: FormState, form: FormData): Promise<FormSta
   return { ok: true };
 }
 
+/** The customer confirms that the order arrived. */
+export async function receiveOrder(_: FormState, form: FormData): Promise<FormState> {
+  const customer = await getCustomer();
+  if (!customer) return { error: LOGIN_AGAIN };
+  const number = numberField.safeParse(form.get("number") ?? "");
+  if (!number.success) return { error: "We could not find this order." };
+  try {
+    await orders.confirmArrival({ customerId: customer.id, number: number.data });
+  } catch (error) {
+    if (!(error instanceof Problem)) throw error;
+    return { error: error.message };
+  }
+  refresh();
+  return { ok: true };
+}
+
 /** Asks the store to take products back. */
 export async function askReturn(_: FormState, form: FormData): Promise<FormState> {
   const customer = await getCustomer();
@@ -117,11 +133,11 @@ export async function leavePayment(form: FormData) {
 export type TrackState = FormState & { order?: Awaited<ReturnType<typeof orders.trackOrder>> };
 
 export async function trackOrder(_: TrackState, form: FormData): Promise<TrackState> {
-  const values = { number: String(form.get("number") ?? "").slice(0, 40), phone: String(form.get("phone") ?? "").slice(0, 40) };
+  const values = { number: String(form.get("number") ?? "").slice(0, 40), email: String(form.get("email") ?? "").slice(0, 120) };
   const read = readForm(trackForm, form);
   if ("state" in read) return { fields: read.state.fields, values };
   const stop = await tooOften("trackOrder");
   if (stop) return { error: stop, values };
-  const order = await orders.trackOrder(read.data.number, read.data.phone);
-  return order ? { order, values } : { error: "No order matches this number and phone. Check both and try again.", values };
+  const order = await orders.trackOrder(read.data.number, read.data.email);
+  return order ? { order, values } : { error: "No order matches this number and email. Check both and try again.", values };
 }

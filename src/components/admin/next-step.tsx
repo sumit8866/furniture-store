@@ -19,10 +19,11 @@ export function NextStep({ order, canWork, canCancel }: { order: StaffOrder; can
     placed: "Check the address and the products. Call the customer if something looks wrong.",
     confirmed: "Take the products from the shelves and pack them. The invoice is made when you mark the order as packed.",
     packed: "Give the order to a courier or to your own driver, then write it down here.",
-    dispatched: `${order.deliveryProblem ? "The last try did not work. Agree on a day with the customer and try again." : "The order is on the way."}${cash ? ` Collect ${formatPaise(order.totalPaise)} in cash.` : ""}`,
+    dispatched: order.arrivedAt ? (cash ? `Check that you have the ${formatPaise(order.totalPaise)} in cash, then finish the order.` : "Finish the order now.") : `${order.deliveryProblem ? "The last try did not work. Agree on a day with the customer and try again." : "The order is on the way."}${cash ? ` Collect ${formatPaise(order.totalPaise)} in cash.` : ""}`,
   }[status];
   return (
     <Panel title="Next step" className="now">
+      {status === "dispatched" && (order.arrivedAt ? <p className="notice notice-good flat"><b>The customer confirmed the delivery</b> on {formatTime(order.arrivedAt)}.</p> : <p className="soft">The customer has not confirmed the delivery yet. They can do it on their order page.</p>)}
       <p>{text}</p>
       {!canWork ? <p className="soft">The warehouse does this step.</p> : (
         <>
@@ -44,7 +45,7 @@ export function NextStep({ order, canWork, canCancel }: { order: StaffOrder; can
           )}
           {status === "dispatched" && (
             <>
-              <ActionForm action={moveOrder} submit={cash ? `Delivered, ${formatPaise(order.totalPaise)} collected` : "Mark as delivered"} done="Order delivered" tone="accent" hidden={{ number, from: status }} confirm={{ title: "Is this order delivered?", text: cash ? `This also writes down that ${formatPaise(order.totalPaise)} was paid in cash.` : "The customer can ask for a return from now on.", yes: "Yes, delivered" }} />
+              <ActionForm action={moveOrder} submit={cash ? `Delivered, ${formatPaise(order.totalPaise)} collected` : "Mark as delivered"} done="Order delivered" tone="accent" hidden={{ number, from: status }} confirm={{ title: order.arrivedAt ? "Finish this order?" : "The customer has not confirmed yet. Is it really delivered?", text: cash ? `This also writes down that ${formatPaise(order.totalPaise)} was paid in cash.` : "The customer can ask for a return from now on.", yes: "Yes, delivered" }} />
               <details className="more" data-close>
                 <summary>It could not be delivered</summary>
                 <ActionForm action={deliveryFailed} check="deliveryFailed" submit="Save" done="Saved" tone="line" hidden={{ number }} reset>

@@ -5,7 +5,7 @@ import { newOrderNumber } from "@/server/secrets";
 import { shop } from "@/config/shop";
 import { formatDay } from "@/lib/delivery";
 import { formatPaise } from "@/lib/money";
-import type { OrderStatus } from "@/lib/order-status";
+import { ARRIVED, arrivedAt, type OrderStatus } from "@/lib/order-status";
 import { Problem } from "@/lib/problem";
 import { split } from "@/lib/tax";
 import { lockCart, putBack, viewCart } from "./cart";
@@ -149,6 +149,17 @@ export async function cancelOrder(input: { customerId: number; number: string; r
   });
 }
 
+/** The customer says that the order arrived. The store still finishes the order, because it also counts the cash. */
+export async function confirmArrival(input: { customerId: number; number: string; now?: Date }) {
+  await getDb().transaction(async (tx) => {
+    const order = await lockOrder(tx, input.customerId, input.number);
+    if (order.status === "delivered") return;
+    if (order.status !== "dispatched") throw new Problem("This order is not on the way.");
+    if (arrivedAt(await tx.orderEvents.find({ orderId: order.id }, { sort: { id: 1 } }))) return;
+    await tx.orderEvents.insert({ orderId: order.id, status: "dispatched", note: ARRIVED, createdAt: input.now ?? new Date() });
+  });
+}
+
 /* ---------- Paying ---------- */
 
 /** Starts one try to pay. A real payment service is opened with the amount from here, never with one from the browser. */
@@ -225,6 +236,7 @@ export async function getOrder(customerId: number, number: string, now = new Dat
     deliveryLabel: formatDay(order.deliveryDay),
     items: items.map((i) => ({ ...i, returnable: i.quantity - returnRows.filter((r) => r.status !== "refused").flatMap((r) => r.items).filter((r) => r.itemId === i.id).reduce((n, r) => n + r.quantity, 0) })),
     events,
+    arrivedAt: arrivedAt(events),
     refunds: refundRows,
     returns: returnRows,
     papers: paperRows,
@@ -267,11 +279,11 @@ export async function findUnpaid(customerId: number) {
   return getDb().orders.one({ customerId, status: "awaiting_payment", payBy: { $gt: new Date() } }, { sort: { id: -1 }, pick: ["number", "totalPaise"] });
 }
 
-/** For the tracking page, without login. Needs the order number and a phone number, and shows no address. */
-export async function trackOrder(number: string, phone: string) {
+/** For the tracking page, without login. Needs the order number and the email of the account, and shows no address. */
+export async function trackOrder(number: string, email: string) {
   const db = getDb();
   const order = await db.orders.one({ number });
-  if (!order || (order.shipTo.phone !== phone && !(await db.customers.has({ id: order.customerId, phone })))) return null;
+  if (!order || !email || !(await db.customers.has({ id: order.customerId, email }))) return null;
   const { status, courier, trackingNumber, trackingUrl } = order;
   const shown = { number, status, courier, trackingNumber, trackingUrl, city: order.shipTo.city };
   return { ...shown, deliveryLabel: formatDay(order.deliveryDay), events: await eventsOf(order.id) };

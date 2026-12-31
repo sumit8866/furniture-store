@@ -260,18 +260,17 @@ describe("finding orders", () => {
     const pictures = await store.db.productImages.find({ sort: 0 });
     for (const o of list) for (const i of o.items) expect(i.image).toBe(pictures.find((p) => p.productId === (i.name === desk.name ? desk.id : sofa.id))!.url);
   });
-  it("tracks with the order number and phone, and shows no private details", async () => {
+  it("tracks with the order number and email, and shows no private details", async () => {
     await setStock(store.db, desk.id, 5);
     const who = await newCustomer();
+    const other = await newCustomer();
     await fill(who, [[desk.id]]);
     const { number } = await buy(who, { method: "cod" });
-    for (const phone of [who.phone, ADDRESS.phone]) {
-      const found = (await trackOrder(number, phone))!;
-      expect(found).toMatchObject({ number, status: "placed", city: "Ahmedabad" });
-      expect(JSON.stringify(found)).not.toMatch(/Test Road|Asha|98765/);
-    }
-    expect(await trackOrder(number, "9111111111")).toBeNull();
-    expect(await trackOrder("GGNOTREAL2", who.phone)).toBeNull();
+    const found = (await trackOrder(number, who.email))!;
+    expect(found).toMatchObject({ number, status: "placed", city: "Ahmedabad" });
+    expect(JSON.stringify(found)).not.toMatch(/Test Road|Asha|98765|@/);
+    for (const wrong of [other.email, who.phone, "nobody@example.com", ""]) expect(await trackOrder(number, wrong)).toBeNull();
+    expect(await trackOrder("GGNOTREAL2", who.email)).toBeNull();
   });
   it("offers to finish an unpaid order", async () => {
     await setStock(store.db, desk.id, 5);

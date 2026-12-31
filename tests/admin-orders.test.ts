@@ -3,7 +3,7 @@ import type { Staff } from "@/lib/staff";
 import * as admin from "@/server/admin/orders";
 import * as ret from "@/server/admin/returns";
 import { applyCoupon } from "@/server/services/cart";
-import { getOrder, getPaper, releaseUnpaid, settlePayment, startPayment } from "@/server/services/orders";
+import { confirmArrival, getOrder, getPaper, releaseUnpaid, settlePayment, startPayment } from "@/server/services/orders";
 import { newStaff } from "./staff";
 import { useTestStore } from "./setup";
 import { buy, expectStockAgrees, fill, minutes, newCustomer, NOW, product, setStock, type Shopper } from "./shop";
@@ -83,6 +83,33 @@ describe("moving an order", () => {
     expect(done.events.map((e) => e.status)).toEqual(["placed", "confirmed", "packed", "dispatched", "delivered"]);
   });
   const moveTo2 = (number: string, from: "confirmed") => admin.moveOrder(by, { number, from, now: NOW });
+
+  it("lets the customer confirm the delivery, and the store then finishes the order", async () => {
+    const who = await newCustomer();
+    const other = await newCustomer();
+    const number = await order(who, [[desk.id]], "cod");
+    await expect(confirmArrival({ customerId: who.id, number })).rejects.toThrow("not on the way");
+    await moveTo(number, "dispatched");
+    await expect(confirmArrival({ customerId: other.id, number })).rejects.toThrow("could not find");
+    expect((await see(number)).arrivedAt).toBeNull();
+
+    await Promise.all([1, 2].map(() => confirmArrival({ customerId: who.id, number, now: minutes(30) })));
+    const { id, status, arrivedAt, paidAt, events } = await see(number);
+    expect({ status, arrivedAt, paidAt, steps: events.length }).toEqual({ status: "dispatched", arrivedAt: minutes(30), paidAt: null, steps: 5 });
+    expect((await getOrder(who.id, number))!.arrivedAt).toEqual(minutes(30));
+    expect(await admin.findArrived()).toContain(id);
+    expect((await admin.findOrders({ view: "dispatched", search: number, from: null, to: null, page: 1 }, NOW)).rows).toMatchObject([{ arrived: true }]);
+
+    // A failed delivery written down later asks the customer again.
+    await admin.deliveryFailed(by, { number, problem: "Nobody was home", newDay: null });
+    expect((await see(number)).arrivedAt).toBeNull();
+    await confirmArrival({ customerId: who.id, number, now: minutes(50) });
+    await admin.moveOrder(by, { number, from: "dispatched", now: minutes(60) });
+    expect(await see(number)).toMatchObject({ status: "delivered", arrivedAt: minutes(50), deliveredAt: minutes(60), paidAt: minutes(60) });
+    expect(await admin.findArrived()).not.toContain(id);
+    await confirmArrival({ customerId: who.id, number });
+    expect((await see(number)).events).toHaveLength(8);
+  });
 
   it("does not move an order twice when two people press the button", async () => {
     const number = await order(await newCustomer(), [[desk.id]], "cod");

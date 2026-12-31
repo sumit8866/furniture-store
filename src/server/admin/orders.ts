@@ -3,7 +3,7 @@ import { getDb, type Tx } from "@/server/db/client";
 import type { Row } from "@/server/db/schema";
 import { contains, type Where } from "@/server/db/store";
 import { formatDay } from "@/lib/delivery";
-import { NEXT_STEP, STATUS_TEXT, type OrderStatus } from "@/lib/order-status";
+import { arrivedAt, NEXT_STEP, STATUS_TEXT, type OrderStatus } from "@/lib/order-status";
 import { Problem } from "@/lib/problem";
 import { formatPaise } from "@/lib/money";
 import type { Staff } from "@/lib/staff";
@@ -153,16 +153,25 @@ export async function phonesOf(rows: Pick<Row<"orders">, "customerId" | "shipTo"
   return (o: Pick<Row<"orders">, "customerId" | "shipTo">) => accounts.get(o.customerId) || o.shipTo.phone;
 }
 
+/** Which orders on the way were confirmed by the customer, so staff can finish them. */
+export async function findArrived(): Promise<Set<number>> {
+  const db = getDb();
+  const open = await db.orders.distinct("id", { status: "dispatched" });
+  const events = Map.groupBy(await db.orderEvents.find({ orderId: { $in: open }, status: "dispatched" }, { sort: { id: 1 } }), (e) => e.orderId);
+  return new Set(open.filter((id) => arrivedAt(events.get(id) ?? [])));
+}
+
 export async function findOrders(f: OrderFilter, now = new Date()) {
   const db = getDb();
   const where = await filterOf(f, now);
   // Work waiting for staff shows the oldest order first. Other lists show the newest first.
   const oldest = ["placed", "confirmed", "packed", "problem"].includes(f.view);
   const [found, total] = await Promise.all([db.orders.find(where, { sort: { id: oldest ? 1 : -1 }, limit: PAGE_SIZE, skip: (f.page - 1) * PAGE_SIZE }), db.orders.count(where)]);
-  const [items, phoneOf] = await Promise.all([db.orderItems.find({ orderId: { $in: found.map((o) => o.id) } }, { pick: ["orderId", "quantity"] }), phonesOf(found)]);
+  const [items, phoneOf, arrived] = await Promise.all([db.orderItems.find({ orderId: { $in: found.map((o) => o.id) } }, { pick: ["orderId", "quantity"] }), phonesOf(found), found.some((o) => o.status === "dispatched") ? findArrived() : new Set<number>()]);
   const rows = found.map((o) => ({
     number: o.number, status: o.status, method: o.method, totalPaise: o.totalPaise, createdAt: o.createdAt, deliveryDay: o.deliveryDay, deliveryProblem: o.deliveryProblem, name: o.shipTo.name, city: o.shipTo.city, phone: phoneOf(o),
     pieces: items.filter((i) => i.orderId === o.id).reduce((n, i) => n + i.quantity, 0),
+    arrived: arrived.has(o.id),
     isLate: o.deliveryDay < today(now) && ["placed", "confirmed", "packed", "dispatched"].includes(o.status),
   }));
   return { rows, total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
@@ -204,6 +213,7 @@ export async function getOrderForStaff(number: string) {
       shelves: taken.filter((t) => t.productId === i.productId).map((t) => ({ location: places.find((p) => p.id === t.locationId)!.name, quantity: -t.change })),
       returnable: i.quantity - returnRows.filter((r) => r.status !== "refused").flatMap((r) => r.items).filter((r) => r.itemId === i.id).reduce((n, r) => n + r.quantity, 0),
     })),
+    arrivedAt: arrivedAt(events),
     events, notes, payments: payRows, refunds: refundRows, returns: returnRows, papers: paperRows.map((p) => ({ id: p.id, kind: p.kind, number: p.number, issuedAt: p.issuedAt, totalPaise: p.data.totalPaise })),
     /** Money the customer paid that is not marked for refund yet. */
     leftPaise: paid - refundRows.reduce((n, r) => n + r.amountPaise, 0),

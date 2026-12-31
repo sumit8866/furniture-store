@@ -143,7 +143,7 @@ const HELP: { slug: string; title: string; questions: [string, string][] }[] = [
   {
     slug: "orders", title: "Orders",
     questions: [
-      ["Where is my order?", "Open [track an order](/track) and enter the order number and your phone number. If you are logged in, you also see it in [your orders](/account/orders)."],
+      ["Where is my order?", "Open [track an order](/track) and enter the order number and the email you ordered with. If you are logged in, you also see it in [your orders](/account/orders)."],
       ["Can I change my order?", "You can cancel it until we send it, and then order again. For a small change, such as a wrong flat number, [write to us](/pages/contact) quickly."],
       ["Do I need an account?", "You log in with your email when you place an order. We send you a code. There is no password to remember."],
     ],
