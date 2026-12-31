@@ -3,8 +3,9 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { addressForm, codeField, emailField, profileForm, readForm, safeNext, type FormState } from "@/lib/forms";
+import { addressForm, emailField, profileForm, readForm, safeNext, type FormState } from "@/lib/forms";
 import { Problem } from "@/lib/problem";
+import { checkCode, checkSignUp } from "@/lib/shop-forms";
 import * as customers from "@/server/services/customers";
 import { tooOften } from "@/server/limit";
 import { forgetLogin, getCustomer, getGuestKey, getLoginKey, startSession } from "@/server/session";
@@ -18,38 +19,45 @@ function messageOf(error: unknown) {
   throw error;
 }
 
-export type LoginState = FormState & { email?: string; testCode?: string; sentAt?: number };
+export type LoginState = FormState & { email?: string; isNew?: boolean; testCode?: string; sentAt?: number };
 
-/** One action for both steps of the login form: ask for a code, then check it. */
+/** One action for all steps of the login page: ask for a code, then check it. A new customer also gives a name. */
 export async function login(state: LoginState, form: FormData): Promise<LoginState> {
   const step = form.get("step");
   if (step === "change") return { values: { email: state.email ?? "" } };
-  const typed = form.get("email");
-  const email = emailField.safeParse(typeof typed === "string" ? typed : "");
-  if (!email.success) return { fields: { email: email.error.issues[0]!.message }, values: { email: typeof typed === "string" ? typed : "" } };
+  const read = (name: string) => {
+    const typed = form.get(name);
+    return typeof typed === "string" ? typed : "";
+  };
+  const typed = emailField.safeParse(read("email"));
+  if (!typed.success) return { fields: { email: typed.error.issues[0]!.message }, values: { email: read("email") } };
+  const email = typed.data;
+  const values = { name: read("name") };
 
   if (step === "code") {
-    const codeText = form.get("code");
-    const code = codeField.safeParse(typeof codeText === "string" ? codeText : "");
-    if (!code.success) return { ...state, email: email.data, error: undefined, fields: { code: code.error.issues[0]!.message } };
+    // The database decides who is new, not the page.
+    const isNew = await customers.isNewCustomer(email);
+    const back = (fields: Record<string, string>): LoginState => ({ ...state, email, isNew, error: undefined, fields, values });
+    const wrong = (isNew ? checkSignUp : checkCode)(form);
+    if (Object.keys(wrong).length > 0) return back(wrong);
     const stop = await tooOften("codeTry");
-    if (stop) return { ...state, email: email.data, error: undefined, fields: { code: stop } };
+    if (stop) return back({ code: stop });
     try {
-      await startSession(await customers.verifyCode({ email: email.data, code: code.data, guest: await getGuestKey() }));
+      await startSession(await customers.verifyCode({ email, code: read("code").trim(), name: isNew ? values.name.trim() : undefined, guest: await getGuestKey() }));
     } catch (error) {
-      return { ...state, email: email.data, error: undefined, fields: { code: messageOf(error) } };
+      return back({ code: messageOf(error) });
     }
     redirect(safeNext(form.get("next")));
   }
 
   const stop = await tooOften("loginCode");
-  if (stop) return { error: stop, values: { email: email.data } };
+  if (stop) return { error: stop, values: { email } };
   try {
-    const { testCode } = await customers.requestCode(email.data);
-    return { email: email.data, testCode, sentAt: Date.now() };
+    const { testCode } = await customers.requestCode(email);
+    return { email, isNew: await customers.isNewCustomer(email), testCode, sentAt: Date.now(), values };
   } catch (error) {
     // Asking again too soon keeps the shopper on the code step, where the first code still works.
-    return state.email === email.data ? { ...state, fields: undefined, error: messageOf(error) } : { error: messageOf(error), values: { email: email.data } };
+    return state.email === email ? { ...state, fields: undefined, error: messageOf(error), values } : { error: messageOf(error), values: { email } };
   }
 }
 

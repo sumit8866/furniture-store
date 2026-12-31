@@ -12,6 +12,7 @@ import { RecentlyViewed } from "@/components/recently-viewed";
 import { Stars } from "@/components/stars";
 import { siteUrl } from "@/config/brand";
 import { formatDate } from "@/lib/dates";
+import { pictureLink, shareCard } from "@/lib/share";
 import { getSettings } from "@/server/services/settings";
 import { getOffers, getProduct, getRoomPicks, getSimilar, getStores } from "@/server/services/product";
 
@@ -20,7 +21,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  return { title: product.name, description: product.description, alternates: { canonical: `/product/${product.slug}` } };
+  return { title: product.name, description: product.description, alternates: { canonical: `/product/${product.slug}` }, openGraph: shareCard(product.images[0]?.url, product.name) };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -128,7 +129,7 @@ export default async function ProductPage({ params }: Props) {
           name: product.name,
           sku: product.sku,
           description: product.description,
-          image: product.images.map((i) => new URL(i.url, siteUrl).href),
+          image: withoutTwins(product.images).map((i) => pictureLink(i.url)),
           brand: { "@type": "Brand", name: brand.name },
           ...(!model.ratingIsSample && totalRatings > 0 && { aggregateRating: { "@type": "AggregateRating", ratingValue: model.ratingAverage, reviewCount: totalRatings } }),
           offers: { "@type": "Offer", url: `${siteUrl}/product/${product.slug}`, priceCurrency: "INR", price: (product.pricePaise / 100).toFixed(2), availability: `https://schema.org/${product.stock > 0 ? "InStock" : "OutOfStock"}` },

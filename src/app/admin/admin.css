@@ -42,6 +42,8 @@
 .desk-test { background: #fdf3d9; padding: 9px 16px; border-radius: 12px; font-size: 0.92rem; }
 .desk-message { padding: clamp(40px, 9vw, 110px) 20px; display: grid; gap: 14px; justify-items: center; text-align: center; }
 .desk-message p { max-width: 52ch; color: var(--ink-soft); }
+.desk-message .lost-number { max-width: none; color: var(--ink); font-size: clamp(6rem, 14vw, 10rem); }
+.desk-message .form-actions { justify-content: center; margin-top: 4px; }
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
 .head > div:first-child { display: grid; gap: 4px; min-width: 0; }
 .head h1 { overflow-wrap: anywhere; }

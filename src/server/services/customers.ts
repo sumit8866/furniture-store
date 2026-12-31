@@ -44,8 +44,11 @@ export async function requestCode(email: string, now = new Date()): Promise<{ te
   return {};
 }
 
+/** True when this email has no account yet, or an old account without a name. The login form then asks for the name. */
+export const isNewCustomer = async (email: string) => !(await getDb().customers.one({ email }))?.name;
+
 /** Checks the code, makes the account if it is new, and joins the guest cart. Returns the key for the login cookie. */
-export async function verifyCode(input: { email: string; code: string; guest?: string; now?: Date }): Promise<string> {
+export async function verifyCode(input: { email: string; code: string; name?: string; guest?: string; now?: Date }): Promise<string> {
   const db = getDb();
   const now = input.now ?? new Date();
   // The try is counted before the code is compared, and it stays counted when the code is wrong.
@@ -58,8 +61,9 @@ export async function verifyCode(input: { email: string; code: string; guest?: s
   const token = newToken();
   await db.transaction(async (tx) => {
     if (!(await tx.loginCodes.updateOne({ id: tried.id, usedAt: null }, { usedAt: now }))) throw new Problem("This code was already used. Ask for a new one.");
-    const customer = (await tx.customers.one({ email: input.email })) ?? (await tx.customers.insert({ email: input.email }));
+    const customer = (await tx.customers.one({ email: input.email })) ?? (await tx.customers.insert({ email: input.email, name: input.name ?? "" }));
     if (customer.blockedAt) throw new Problem("This account is blocked. Contact the store.");
+    if (input.name && !customer.name) await tx.customers.update({ id: customer.id, name: "" }, { name: input.name });
     if (input.guest) await mergeGuestCart(tx, input.guest, customer.id);
     await tx.sessions.insert({ tokenHash: hash(token), customerId: customer.id, expiresAt: later(now, shop.login.sessionDays * 24 * 60 * MINUTE) });
   });

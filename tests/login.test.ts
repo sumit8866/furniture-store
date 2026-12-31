@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "@/server/db/client";
 import { addItem, applyCoupon, findCart, getBadges, setPincode, setWish, viewCart } from "@/server/services/cart";
-import { clearOld, endSession, findCustomer, listAddresses, removeAddress, requestCode, saveAddress, saveProfile, verifyCode } from "@/server/services/customers";
+import { clearOld, endSession, findCustomer, isNewCustomer, listAddresses, removeAddress, requestCode, saveAddress, saveProfile, verifyCode } from "@/server/services/customers";
 import { sendLoginCode } from "@/server/mail";
 import { emailField } from "@/lib/forms";
 import { useTestStore } from "./setup";
@@ -23,6 +23,21 @@ describe("login", () => {
     await expect(verifyCode({ email, code: testCode, now: NOW })).rejects.toThrow(/ended/);
     await endSession(token);
     expect(await findCustomer(token, NOW)).toBeNull();
+  });
+  it("asks a new customer for a name once, and never changes a name that is there", async () => {
+    const email = "p9000000011@example.com";
+    expect(await isNewCustomer(email)).toBe(true);
+    const enter = async (name: string | undefined, at: Date) => findCustomer(await verifyCode({ email, name, code: (await requestCode(email, at)).testCode!, now: at }), at);
+    // An account from before names were asked.
+    expect(await enter(undefined, NOW)).toMatchObject({ name: "" });
+    expect(await isNewCustomer(email)).toBe(true);
+    expect(await enter("Asha Patel", minutes(1))).toMatchObject({ email, name: "Asha Patel" });
+    expect(await isNewCustomer(email)).toBe(false);
+    expect(await enter("Somebody Else", minutes(2))).toMatchObject({ name: "Asha Patel" });
+    const other = "p9000000012@example.com";
+    const { testCode = "" } = await requestCode(other, NOW);
+    await expect(verifyCode({ email: other, name: "Thief", code: wrong(testCode), now: NOW })).rejects.toThrow(/not right/);
+    expect(await store.db.customers.one({ email: other })).toBeNull();
   });
   it("keeps no code or login key in readable form", async () => {
     const email = "p9000000002@example.com";

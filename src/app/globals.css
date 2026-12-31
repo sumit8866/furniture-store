@@ -836,6 +836,38 @@ body:has(.sticky[data-open="true"]) .toast { bottom: 92px; }
 /* Long words such as an email address break instead of leaving the page. */
 .cut { overflow-wrap: anywhere; }
 
+/* ---------- Login page ---------- */
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; }
+.entry-side { display: grid; grid-template-rows: auto 1fr; padding: 22px var(--gutter) 40px; }
+.entry-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.entry-back { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-weight: 600; font-size: 0.94rem; }
+.entry-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.entry main { width: 100%; max-width: 420px; margin: auto; padding-block: 32px; }
+.entry h1 { margin-bottom: 8px; }
+.entry .page-lead { margin-bottom: 4px; }
+.entry-photo { position: sticky; top: 0; height: 100dvh; padding: 16px 16px 16px 0; }
+.entry-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--round); }
+@media (max-width: 900px) {
+  .entry { grid-template-columns: minmax(0, 1fr); }
+  .entry-photo { display: none; }
+  .entry main { margin-block: 0 auto; }
+}
+
+/* ---------- Page not found ---------- */
+.lost { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; background: var(--cream); border-radius: var(--round); gap: 14px; margin-top: 22px; padding-block: clamp(28px, 4vw, 52px); text-align: center; }
+.lost > * { max-width: calc(100% - 32px); }
+.lost > p:not(.lost-number) { max-width: min(50ch, calc(100% - 32px)); color: var(--ink-soft); }
+.lost-number { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.4vw, 18px); color: var(--ink); font: 750 clamp(7rem, 19vw, 14rem)/0.8 var(--display); letter-spacing: -0.04em; }
+.lost-number img { width: 0.78em; height: 0.92em; object-fit: cover; border-radius: 0.39em; }
+.lost > .lost-search { display: flex; gap: 8px; width: 100%; max-width: min(520px, calc(100% - 32px)); margin-top: 6px; padding: 5px; border: 1.5px solid #9fb0b2; border-radius: 30px; background: #fff; }
+.lost-search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.lost-search input { flex: 1; min-width: 0; padding: 0 8px 0 18px; border: 0; border-radius: 24px; background: none; font-size: 1rem; }
+.lost-search input:focus { outline: 0; box-shadow: none; }
+.lost-search .button { border-radius: 24px; }
+.lost-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; }
+.lost-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.lost-links a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--marigold); text-decoration-thickness: 2px; }
+
 /* ---------- Dropdown, calendar and suggestions ---------- */
 select { appearance: none; cursor: pointer; text-overflow: ellipsis; }
 :is(.field, .filters-row, .sort, .line-warranty, .return-items) select { padding-right: 38px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312343b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 17px; }

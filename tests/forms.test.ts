@@ -29,6 +29,8 @@ describe("shop forms", () => {
     expect(checkLogin(form({ step: "code", email: "asha@example.com", code: "12" }))).toEqual({ code: "Enter the 6-digit code." });
     expect(checkLogin(form({ step: "send", email: "asha@example.com", code: "" }))).toEqual({});
     expect(checkLogin(form({ step: "change", email: "", code: "" }))).toEqual({});
+    expect(checkLogin(form({ step: "code", email: "asha@example.com", name: " ", code: "123456" }))).toEqual({ name: "Enter your name." });
+    expect(checkLogin(form({ step: "send", email: "asha@example.com", name: "", code: "" }))).toEqual({});
     // While typing, no button was pressed yet.
     expect(checkLogin(form({ email: "asha@example.com", code: "1" }))).toHaveProperty("code");
   });

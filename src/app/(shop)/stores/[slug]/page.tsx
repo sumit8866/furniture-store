@@ -5,6 +5,7 @@ import { ProductImage } from "@/components/product-image";
 import { ProductRow } from "@/components/product-row";
 import { storePhone } from "@/components/store-card";
 import { brand, siteUrl } from "@/config/brand";
+import { shareCard } from "@/lib/share";
 import { getStore, mapLink } from "@/server/services/content";
 import { getCollectionCards } from "@/server/services/home";
 
@@ -13,7 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const store = await getStore((await params).slug);
   if (!store) notFound();
-  return { title: store.name, description: `${store.name}: ${store.address}, ${store.city} ${store.pincode}. ${store.hours}`, alternates: { canonical: `/stores/${store.slug}` } };
+  return { title: store.name, description: `${store.name}: ${store.address}, ${store.city} ${store.pincode}. ${store.hours}`, alternates: { canonical: `/stores/${store.slug}` }, openGraph: shareCard(store.imageUrl, store.name) };
 }
 
 export default async function StorePage({ params }: Props) {

@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ListingView } from "@/components/listing-view";
 import { ProductImage } from "@/components/product-image";
 import { countActive, parseListing } from "@/lib/listing";
+import { shareCard } from "@/lib/share";
 import { filterKeys, getListingPage } from "@/server/services/catalogue";
 import { getFacets, listProducts } from "@/server/services/listing";
 
@@ -22,6 +23,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title: query.page > 1 ? `${page.name}, page ${query.page}` : page.name,
     description: page.blurb,
     alternates: { canonical: `/collection/${page.slug}${query.page > 1 ? `?page=${query.page}` : ""}` },
+    openGraph: shareCard(page.imageUrl, page.name),
     // Filtered lists are copies of the main list, so search engines should skip them.
     robots: countActive(query) > 0 || query.sort !== "popular" ? { index: false, follow: true } : undefined,
   };

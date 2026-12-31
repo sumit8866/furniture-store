@@ -6,12 +6,13 @@ import "./globals.css";
 import { RouteProgress } from "@/components/route-progress";
 import { Toaster } from "@/components/toaster";
 import { brand, siteUrl } from "@/config/brand";
+import { shareCard } from "@/lib/share";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${brand.name}: ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
-  openGraph: { siteName: brand.name, type: "website", locale: "en_IN" },
+  openGraph: shareCard(),
 };
 
 export const viewport: Viewport = { themeColor: "#12343b" };

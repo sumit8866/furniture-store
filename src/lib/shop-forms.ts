@@ -11,6 +11,8 @@ export const typedOrderNumber = z.string().trim().toUpperCase().regex(/^GG[A-Z0-
 
 export const emailStep = z.object({ email: emailField });
 export const codeStep = z.object({ email: emailField, code: codeField });
+/** A new customer also gives a name. */
+export const signUpStep = z.object({ email: emailField, name: profileForm.shape.name, code: codeField });
 export const trackForm = z.object({ number: typedOrderNumber, phone: phoneField });
 export const cancelReason = z.enum(CANCEL_REASONS, "Choose a reason.");
 export const askReturnForm = z.object({ number: orderNumber, reason: z.enum(RETURN_REASONS, "Choose what is wrong."), details: line(400), wants: z.enum(["replacement", "refund"], "Choose what you want.") });
@@ -52,10 +54,11 @@ export const checkReturn = checkWith(askReturnForm, (_, form) => ({ items: readP
 export const checkEnquiry: Record<EnquiryKind, FormCheck> = { contact: checkWith(enquiryForm("contact")), business: checkWith(enquiryForm("business")), repair: checkWith(enquiryForm("repair")) };
 
 const checkEmail = checkWith(emailStep);
-const checkCode = checkWith(codeStep);
-/** The login form has two steps and four buttons. Only "Log in" needs the code. */
+export const checkCode = checkWith(codeStep);
+export const checkSignUp = checkWith(signUpStep);
+/** The login form has two steps and four buttons. Only "Log in" and "Sign up" need the code. */
 export const checkLogin: FormCheck = (form) => {
   const step = form.get("step");
   if (step === "change") return {};
-  return step === "code" || (step === null && form.has("code")) ? checkCode(form) : checkEmail(form);
+  return step === "code" || (step === null && form.has("code")) ? (form.has("name") ? checkSignUp : checkCode)(form) : checkEmail(form);
 };
